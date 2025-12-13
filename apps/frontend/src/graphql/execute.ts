@@ -18,7 +18,10 @@ export async function execute<TResult, TVariables>(
     }
   }
   
-  const response = await fetch('/graphql', {
+  // Use the full GraphQL URL in development, relative path in production
+  const graphqlUrl = import.meta.env.DEV ? 'http://localhost:4000/graphql' : '/graphql'
+  
+  const response = await fetch(graphqlUrl, {
     method: 'POST',
     headers,
     body: JSON.stringify({
