@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "React frontend application",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
