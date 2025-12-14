@@ -8,6 +8,17 @@ import {
 import { graphql } from '../graphql'
 import { execute } from '../graphql/execute'
 
+// GraphQL query to retrieve the current user visiting the page
+const MeQuery = graphql(`
+  query Me {
+    me {
+      id
+      email
+      name
+    }
+  }
+`)
+
 // GraphQL query for a single event with all details
 const EventDetailQuery = graphql(`
   query EventDetail($id: ID!) {
@@ -34,6 +45,11 @@ const EventDetailQuery = graphql(`
 
 function EventDetailPage() {
   const { eventId } = Route.useParams()
+
+  const { data: meData } = useQuery({
+    queryKey: ['me'],
+    queryFn: () => execute(MeQuery),
+  })
   
   const { data: eventData, isLoading, error } = useQuery({
     queryKey: ['event', eventId],
@@ -76,6 +92,7 @@ function EventDetailPage() {
     )
   }
 
+  const me = meData?.me // Current user data
   const event = eventData.event
   const startDate = new Date(event.startTime)
   const endDate = new Date(event.endTime)
@@ -90,6 +107,42 @@ function EventDetailPage() {
       default: return status
     }
   }
+
+  // Registration button logic
+  type DisabledState = {
+    disabled: true
+    message: string
+  } | {
+    disabled: false
+    message: null
+  }
+
+  const getDisabledState = (): DisabledState => {
+    if (!event.registrationRequired) {
+      return { disabled: true, message: 'This event does not require registration' }
+    }
+    if (event.status === 'cancelled') {
+      return { disabled: true, message: 'This event has been cancelled' }
+    }
+    if (event.status === 'completed') {
+      return { disabled: true, message: 'This event has been completed' }
+    }
+    if (new Date(event.endTime) < new Date()) {
+      return { disabled: true, message: 'This event has ended' }
+    }
+    if (event.registrationDeadline && new Date(event.registrationDeadline) < new Date()) {
+      return { disabled: true, message: 'Registration deadline has passed' }
+    }
+    if (!event.availableSpots) {
+      return { disabled: true, message: 'This event is fully booked' }
+    }
+    if (!me) {
+      return { disabled: true, message: 'Log in to register for this event' }
+    }
+    return { disabled: false, message: null } // can register
+  }
+
+  const disabledState = getDisabledState()
 
   return (
     <PageContainer>
@@ -270,6 +323,20 @@ function EventDetailPage() {
                   </Box>
                 </>
               )}
+              <Spacer $size="md" />
+              <Box>
+                <ActionButton disabled={disabledState.disabled} $variant="success" onClick={() => alert('Register functionality not yet implemented')}>
+                  Register
+                </ActionButton>
+                {disabledState.disabled && (
+                  <>
+                    <Spacer $size="md" />
+                    <Typography $variant="body1" $color="muted">
+                      {disabledState.message}
+                    </Typography>
+                  </>
+                )}
+              </Box>
             </CardContent>
           </Card>
         </GridItem>
@@ -342,7 +409,7 @@ function EventDetailPage() {
       {/* Back Button */}
       <Spacer $size="xl" />
       <Flex $justify="center">
-        <ActionButton onClick={() => window.history.back()}>
+        <ActionButton onClick={() => globalThis.history.back()}>
           ← Back to Calendar
         </ActionButton>
       </Flex>

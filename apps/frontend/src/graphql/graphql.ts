@@ -161,6 +161,7 @@ export type Query = {
   hobbies?: Maybe<Array<Hobby>>;
   levelsOfCare?: Maybe<Array<LevelOfCare>>;
   locations?: Maybe<Array<Location>>;
+  me?: Maybe<User>;
   tags?: Maybe<Array<Tag>>;
   timestamp?: Maybe<Scalars['String']['output']>;
   version?: Maybe<Scalars['String']['output']>;
@@ -271,6 +272,11 @@ export type WellnessDimension = {
   name?: Maybe<Scalars['String']['output']>;
 };
 
+export type MeQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MeQuery = { __typename?: 'Query', me?: { __typename?: 'User', id?: string | null, email?: string | null, name?: string | null } | null };
+
 export type EventDetailQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
@@ -316,6 +322,15 @@ export class TypedDocumentString<TResult, TVariables>
   }
 }
 
+export const MeDocument = new TypedDocumentString(`
+    query Me {
+  me {
+    id
+    email
+    name
+  }
+}
+    `) as unknown as TypedDocumentString<MeQuery, MeQueryVariables>;
 export const EventDetailDocument = new TypedDocumentString(`
     query EventDetail($id: ID!) {
   event(id: $id) {

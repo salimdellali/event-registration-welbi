@@ -140,6 +140,7 @@ type Query {
   hobbies(active: Boolean = true, category: String): [Hobby!]
   levelsOfCare(active: Boolean = true): [LevelOfCare!]
   locations(active: Boolean = true, type: String): [Location!]
+  me: User
   tags(active: Boolean = true): [Tag!]
   timestamp: String
   version: String

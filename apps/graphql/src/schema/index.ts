@@ -379,6 +379,12 @@ builder.queryType({
       resolve: () => new Date().toISOString(),
     }),
 
+    me: t.field({
+      type: UserType,
+      resolve: (_, __, ctx) => ctx.user || null,
+      nullable: true
+    }),
+    
     // Simplified event queries - basic functionality only
     events: t.field({
       type: [EventType],

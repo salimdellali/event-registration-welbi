@@ -158,3 +158,32 @@ export function parseServerConfig(env?: Record<string, string | undefined>): Ser
   return parseEnv(serverConfigSchema, env || process.env);  // ← Uses helper
 }
 ```
+
+## Issue 5 (@NOTIFY): Inconsistent event data
+
+### What Is Wrong
+I found an event with inconsistent data
+```json
+"event": {
+      "id": "1600",
+      "title": "Drumming Circle 1207",
+      "description": "Join us for an engaging drumming circle session designed to promote wellness and community connection. This activity is suitable for various fitness levels and encourages social interaction.",
+      "startTime": "2025-12-05T05:00:00.000Z",
+      "endTime": "2025-12-05T07:22:24.960Z",
+      "currentParticipants": 16,
+      "availableSpots": 4,
+      "maxParticipants": 20,
+      "status": "scheduled",
+      "registrationRequired": false,
+      "allDay": false,
+      "registrationDeadline": "2025-12-05T03:00:00.000Z",
+      "createdAt": "2025-12-13T00:16:15.000Z",
+      "duration": 142,
+      "notes": null,
+      "updatedAt": "2025-12-13T00:16:15.000Z"
+}
+```
+It has `registrationRequired` set to `false` while having a value in `registrationDeadline`
+
+### Result
+Will keep in mind regarding this inconsistency and work my way around it
