@@ -110,43 +110,43 @@ function EventDetailPage() {
   }
 
   // Registration button logic
-  type DisabledState = {
-    disabled: true
+  type ParticipationState = {
+    canRegister: boolean
+    canCancel: boolean
     message: string
-  } | {
-    disabled: false
-    message: null
   }
 
-  const getDisabledState = (): DisabledState => {
+  const getParticipationState = (): ParticipationState => {
+    // check ability to participate
     if (!event.registrationRequired) {
-      return { disabled: true, message: 'This event does not require registration' }
+      return { canRegister: false, canCancel: false, message: 'This event does not require registration' }
     }
     if (event.status === 'cancelled') {
-      return { disabled: true, message: 'This event has been cancelled' }
+      return { canRegister: false, canCancel: false, message: 'This event has been cancelled' }
     }
     if (event.status === 'completed') {
-      return { disabled: true, message: 'This event has been completed' }
+      return { canRegister: false, canCancel: false, message: 'This event has been completed' }
     }
     if (new Date(event.endTime) < new Date()) {
-      return { disabled: true, message: 'This event has ended' }
+      return { canRegister: false, canCancel: false, message: 'This event has ended' }
     }
     if (event.registrationDeadline && new Date(event.registrationDeadline) < new Date()) {
-      return { disabled: true, message: 'Registration deadline has passed' }
+      return { canRegister: false, canCancel: false, message: 'Registration deadline has passed' }
     }
     if (!event.availableSpots) {
-      return { disabled: true, message: 'This event is fully booked' }
+      return { canRegister: false, canCancel: false, message: 'This event is fully booked' }
     }
     if (!me) {
-      return { disabled: true, message: 'Log in to register for this event' }
+      return { canRegister: false, canCancel: false, message: 'Log in to register for this event' }
     }
+    // determine if either the user can register or cancel
     if (event.isUserRegistered) {
-      return { disabled: true, message: 'You are already registered for this event' }
+      return { canRegister: false, canCancel: true, message: 'You are already registered for this event' }
     }
-    return { disabled: false, message: null } // can register
+    return { canRegister: true, canCancel: false, message: "You can register for this event" }
   }
 
-  const disabledState = getDisabledState()
+  const participationState = getParticipationState()
 
   return (
     <PageContainer>
@@ -328,17 +328,26 @@ function EventDetailPage() {
                 </>
               )}
               <Spacer $size="md" />
+              <Typography $variant="body1" $color="muted">
+                {participationState.message}
+              </Typography>
+              <Spacer $size="md" />
               <Box>
-                <ActionButton disabled={disabledState.disabled} $variant="success" onClick={() => alert('Register functionality not yet implemented')}>
-                  Register
-                </ActionButton>
-                {disabledState.disabled && (
-                  <>
-                    <Spacer $size="md" />
-                    <Typography $variant="body1" $color="muted">
-                      {disabledState.message}
-                    </Typography>
-                  </>
+                {participationState.canRegister && (
+                  <ActionButton 
+                    $variant="success" 
+                    onClick={() => alert('Register functionality not yet implemented')}
+                  >
+                    Register
+                  </ActionButton>
+                )}
+                {participationState.canCancel && (
+                  <ActionButton 
+                    $variant="secondary" 
+                    onClick={() => alert('Cancel registration functionality not yet implemented')}
+                  >
+                    Cancel Registration
+                  </ActionButton>
                 )}
               </Box>
             </CardContent>
