@@ -142,8 +142,14 @@ export type Location = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  cancelEventRegistration?: Maybe<Scalars['String']['output']>;
   ping?: Maybe<Scalars['String']['output']>;
   registerForEvent?: Maybe<Scalars['String']['output']>;
+};
+
+
+export type MutationCancelEventRegistrationArgs = {
+  eventId: Scalars['ID']['input'];
 };
 
 
@@ -298,6 +304,13 @@ export type RegisterForEventMutationVariables = Exact<{
 
 export type RegisterForEventMutation = { __typename?: 'Mutation', registerForEvent?: string | null };
 
+export type CancelEventRegistrationMutationVariables = Exact<{
+  eventId: Scalars['ID']['input'];
+}>;
+
+
+export type CancelEventRegistrationMutation = { __typename?: 'Mutation', cancelEventRegistration?: string | null };
+
 export type HealthQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -373,6 +386,11 @@ export const RegisterForEventDocument = new TypedDocumentString(`
   registerForEvent(eventId: $eventId)
 }
     `) as unknown as TypedDocumentString<RegisterForEventMutation, RegisterForEventMutationVariables>;
+export const CancelEventRegistrationDocument = new TypedDocumentString(`
+    mutation CancelEventRegistration($eventId: ID!) {
+  cancelEventRegistration(eventId: $eventId)
+}
+    `) as unknown as TypedDocumentString<CancelEventRegistrationMutation, CancelEventRegistrationMutationVariables>;
 export const HealthDocument = new TypedDocumentString(`
     query Health {
   health {

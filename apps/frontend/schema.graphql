@@ -122,6 +122,7 @@ type Location {
 }
 
 type Mutation {
+  cancelEventRegistration(eventId: ID!): String
   ping: String
   registerForEvent(eventId: ID!): String
 }

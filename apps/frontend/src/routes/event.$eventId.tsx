@@ -51,6 +51,13 @@ const RegisterForEventMutation = graphql(`
   }
 `)
 
+// GraphQL mutation to cancel event registration
+const CancelEventRegistrationMutation = graphql(`
+  mutation CancelEventRegistration($eventId: ID!) {
+    cancelEventRegistration(eventId: $eventId)
+  }
+`)
+
 function EventDetailPage() {
   const { eventId } = Route.useParams()
   const queryClient = useQueryClient()
@@ -69,6 +76,15 @@ function EventDetailPage() {
     mutationFn: () => execute(RegisterForEventMutation, { eventId }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['event', eventId] })
+      cancelMutation.reset()
+    },
+  })
+
+  const cancelMutation = useMutation({
+    mutationFn: () => execute(CancelEventRegistrationMutation, { eventId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['event', eventId] })
+      registerMutation.reset()
     },
   })
 
@@ -360,9 +376,10 @@ function EventDetailPage() {
                 {participationState.canCancel && (
                   <ActionButton 
                     $variant="secondary" 
-                    onClick={() => alert('Cancel registration functionality not yet implemented')}
+                    onClick={() => cancelMutation.mutate()}
+                    disabled={cancelMutation.isPending}
                   >
-                    Cancel Registration
+                    {cancelMutation.isPending ? 'Cancelling...' : 'Cancel Registration'}
                   </ActionButton>
                 )}
                 {registerMutation.isSuccess && (
@@ -370,7 +387,7 @@ function EventDetailPage() {
                     <Spacer $size="md" />
                     <InfoBox $variant="success">
                       <Typography $variant="body1" $fontWeight="bold" $color="success">
-                        Successfully registered for this event!
+                        {registerMutation.data?.registerForEvent || 'Successfully registered for this event!'}
                       </Typography>
                     </InfoBox>
                   </>
@@ -381,6 +398,26 @@ function EventDetailPage() {
                     <InfoBox $variant="error">
                       <Typography $variant="body1" $color="error">
                         {registerMutation.error instanceof Error ? registerMutation.error.message : 'Registration failed'}
+                      </Typography>
+                    </InfoBox>
+                  </>
+                )}
+                {cancelMutation.isSuccess && (
+                  <>
+                    <Spacer $size="md" />
+                    <InfoBox $variant="success">
+                      <Typography $variant="body1" $fontWeight="bold" $color="success">
+                        {cancelMutation.data?.cancelEventRegistration || 'Successfully cancelled your registration!'}
+                      </Typography>
+                    </InfoBox>
+                  </>
+                )}
+                {cancelMutation.isError && (
+                  <>
+                    <Spacer $size="md" />
+                    <InfoBox $variant="error">
+                      <Typography $variant="body1" $color="error">
+                        {cancelMutation.error instanceof Error ? cancelMutation.error.message : 'Cancellation failed'}
                       </Typography>
                     </InfoBox>
                   </>
