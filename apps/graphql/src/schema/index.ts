@@ -643,6 +643,7 @@ builder.mutationType({
           throw new Error('You must be logged in to register for this event');
         }
 
+        const user = ctx.user;
         const eventIdAsNumber = Number(eventId)
 
         // fetch the event and check
@@ -662,53 +663,52 @@ builder.mutationType({
         // validate registration deadline has not passed
         if (event.registrationDeadline && timestampToDate(event.registrationDeadline)! < now) throw new Error('The registration deadline for this event has passed')
         
-        // validate event is not at capacity by counting actual registrations
-        // because event.currentParticipants is stale and is always set to 0 from the seed
-        if (event.maxParticipants) {
-          const participantCount = await ctx.db
-            .select({ count: count() })
-            .from(dbSchema.eventParticipants)
-            .where(
-              and(
-                eq(dbSchema.eventParticipants.eventId, eventIdAsNumber),
-                inArray(dbSchema.eventParticipants.status, ['registered', 'attended'])
+        await ctx.db.transaction(async (tx) => {
+          // count the number of participants from eventParticipants table because event.currentParticipants is always set to 0 from seed data so it is stale
+          if (event.maxParticipants) {
+            const participantCount = await tx
+              .select({ count: count() })
+              .from(dbSchema.eventParticipants)
+              .where(
+                and(
+                  eq(dbSchema.eventParticipants.eventId, eventIdAsNumber),
+                  inArray(dbSchema.eventParticipants.status, ['registered'])
+                )
               )
-            )
-          
-          const actualParticipants = participantCount[0]?.count || 0
-          if (actualParticipants >= event.maxParticipants) {
-            throw new Error('This event is fully booked')
+            const actualParticipants = participantCount[0]?.count || 0
+            if (actualParticipants >= event.maxParticipants) throw new Error('This event is fully booked')
           }
-        }
-        
-        // check if user has any existing registration for this event
-        const existingRegistration = await ctx.db.query.eventParticipants.findFirst({
-          where: and(
-            eq(dbSchema.eventParticipants.eventId, eventIdAsNumber),
-            eq(dbSchema.eventParticipants.userId, ctx.user.id)
-          )
-        })
+          // here there is at least one spot available
 
-        if (existingRegistration) {
-          if (existingRegistration.status === 'registered') throw new Error('You are already registered for this event')
-          if (existingRegistration.status === 'attended') throw new Error('You have already attended this event')
-          if (existingRegistration.status === 'no_show') throw new Error('You were marked as no-show for this event and cannot register again')
+          // check if user has any existing registration for this event
+          const existingRegistration = await tx.query.eventParticipants.findFirst({
+            where: and(
+              eq(dbSchema.eventParticipants.eventId, eventIdAsNumber),
+              eq(dbSchema.eventParticipants.userId, user.id)
+            )
+          })
 
-          // user previously cancelled (a.k.a status is "cancelled"), so update their registration back to 'registered'
-          await ctx.db
-            .update(dbSchema.eventParticipants)
-            .set({ status: 'registered' })
-            .where(eq(dbSchema.eventParticipants.id, existingRegistration.id))
+          if (existingRegistration) {
+            if (existingRegistration.status === 'registered') throw new Error('You are already registered for this event')
+            if (existingRegistration.status === 'attended') throw new Error('You have already attended this event')
+            if (existingRegistration.status === 'no_show') throw new Error('You were marked as no-show for this event and cannot register again')
+
+            // user previously cancelled (a.k.a status is "cancelled"), so update their registration back to 'registered'
+            await tx
+              .update(dbSchema.eventParticipants)
+              .set({ status: 'registered' })
+              .where(eq(dbSchema.eventParticipants.id, existingRegistration.id))
 
             return 'You have successfully re-registered for the event';
-        } 
+          }
 
-        // user has never registered, so create a new registration
-        await ctx.db.insert(dbSchema.eventParticipants).values({
-          eventId: eventIdAsNumber,
-          userId: ctx.user.id,
-          status: 'registered'
-        })
+          // user has never registered, so create a new registration
+          await tx.insert(dbSchema.eventParticipants).values({
+            eventId: eventIdAsNumber,
+            userId: user.id,
+            status: 'registered'
+          })
+        }) 
         
         return 'You have successfully registered for the event';
       }
