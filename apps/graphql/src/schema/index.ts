@@ -631,48 +631,84 @@ builder.mutationType({
     ping: t.string({
       resolve: () => 'pong',
     }),
-  //   registerForEvent: t.field({
-  //     type: "String",
-  //     args: {
-  //       eventId: t.arg.id({ required:true}),
-  //     },
-  //     resolve: async (_, { eventId }, ctx) => {
-  //       // check if user is logged in
-  //       if (!ctx.user) {
-  //         throw new Error('You must be logged in to register for this event');
-  //       }
+    registerForEvent: t.field({
+      type: "String",
+      args: {
+        eventId: t.arg.id({ required:true }),
+      },
+      resolve: async (_, { eventId }, ctx) => {
+        // check if user is logged in
+        if (!ctx.user) {
+          throw new Error('You must be logged in to register for this event');
+        }
 
-  //       const eventIdAsNumber = Number(eventId)
+        const eventIdAsNumber = Number(eventId)
 
-  //       // fetch then current selected event and do some checks
-  //       const event = await ctx.db.query.events.findFirst({
-  //         where: eq(dbSchema.eventFacilitators.id, eventIdAsNumber)
-  //       })
+        // fetch the event and check
+        const event = await ctx.db.query.events.findFirst({
+          where: eq(dbSchema.events.id, eventIdAsNumber)
+        })
 
-  //       if (!event) throw new Error('Event not found')
-  //       if (!event.registrationRequired) throw new Error('This event does not require registration')
+        if (!event) throw new Error('Event not found')
+        if (!event.registrationRequired) throw new Error('This event does not require registration')
+        if (event.status === 'cancelled') throw new Error('This event has been cancelled')
+        if (event.status === 'completed') throw new Error('This event has already been completed')
         
-  //       // check if the user already registered
-  //       const existingRegistration = await ctx.db.query.eventParticipants.findFirst({
-  //         where: and(
-  //           eq(dbSchema.eventParticipants.eventId, eventIdAsNumber),
-  //           eq(dbSchema.eventParticipants.userId, ctx.user.id),
-  //           inArray(dbSchema.eventParticipants.status, ['registered', 'attended'])
-  //         )
-  //       })
+        // validate event has not ended
+        const now = new Date()
+        if (event.endTime && new Date(event.endTime) < now) throw new Error('This event has already ended')
 
-  //       if (existingRegistration) throw new Error('You are already registered for this event')
+        // validate registration deadline has not passed
+        if (event.registrationDeadline && new Date(event.registrationDeadline) < now) throw new Error('The registration deadline for this event has passed')
+        
+        // validate event is not at capacity by counting actual registrations
+        // because event.currentParticipants is stale and is always set to 0 from the seed
+        if (event.maxParticipants) {
+          const participantCount = await ctx.db
+            .select({ count: count() })
+            .from(dbSchema.eventParticipants)
+            .where(
+              and(
+                eq(dbSchema.eventParticipants.eventId, eventIdAsNumber),
+                inArray(dbSchema.eventParticipants.status, ['registered', 'attended'])
+              )
+            )
+          
+          const actualParticipants = participantCount[0]?.count || 0
+          if (actualParticipants >= event.maxParticipants) {
+            throw new Error('This event is fully booked')
+          }
+        }
+        
+        // check if user is already registered
+        const existingRegistration = await ctx.db.query.eventParticipants.findFirst({
+          where: and(
+            eq(dbSchema.eventParticipants.eventId, eventIdAsNumber),
+            eq(dbSchema.eventParticipants.userId, ctx.user.id),
+            inArray(dbSchema.eventParticipants.status, ['registered', 'attended'])
+          )
+        })
 
-  //       // create the registration
-  //       await ctx.db.insert(dbSchema.eventParticipants).values({
-  //         eventId: eventIdAsNumber,
-  //         userId: ctx.user.id,
-  //         status: 'registered'
-  //       })
+        if (existingRegistration) throw new Error('You are already registered for this event')
 
-  //       return 'You have been successfully registered for the event';
-  //     }
-  //   }),
+        // create or update the registration (upsert)
+        // - if never registered: inserts new row with status='registered'
+        // - if previously cancelled: updates existing row to status='registered'
+        await ctx.db
+          .insert(dbSchema.eventParticipants)
+          .values({
+            eventId: eventIdAsNumber,
+            userId: ctx.user.id,
+            status: 'registered'
+          })
+          .onConflictDoUpdate({
+            target: [dbSchema.eventParticipants.eventId, dbSchema.eventParticipants.userId],
+            set: { status: 'registered' }
+          })
+
+        return 'You have been successfully registered for the event';
+      }
+    }),
   }),
 });
 

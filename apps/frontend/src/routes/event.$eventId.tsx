@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { 
   Card, Box, Typography, CardContent, Grid, GridItem,
   StatusBadge, InfoBox, ProgressBar, ProgressBarFill, ActionButton, 
@@ -44,8 +44,16 @@ const EventDetailQuery = graphql(`
   }
 `)
 
+// GraphQL mutation to register for an event
+const RegisterForEventMutation = graphql(`
+  mutation RegisterForEvent($eventId: ID!) {
+    registerForEvent(eventId: $eventId)
+  }
+`)
+
 function EventDetailPage() {
   const { eventId } = Route.useParams()
+  const queryClient = useQueryClient()
 
   const { data: meData } = useQuery({
     queryKey: ['me'],
@@ -55,6 +63,13 @@ function EventDetailPage() {
   const { data: eventData, isLoading, error } = useQuery({
     queryKey: ['event', eventId],
     queryFn: () => execute(EventDetailQuery, { id: eventId }),
+  })
+
+  const registerMutation = useMutation({
+    mutationFn: () => execute(RegisterForEventMutation, { eventId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['event', eventId] })
+    },
   })
 
   if (isLoading) {
@@ -336,9 +351,10 @@ function EventDetailPage() {
                 {participationState.canRegister && (
                   <ActionButton 
                     $variant="success" 
-                    onClick={() => alert('Register functionality not yet implemented')}
+                    onClick={() => registerMutation.mutate()}
+                    disabled={registerMutation.isPending}
                   >
-                    Register
+                    {registerMutation.isPending ? 'Registering...' : 'Register'}
                   </ActionButton>
                 )}
                 {participationState.canCancel && (
@@ -348,6 +364,26 @@ function EventDetailPage() {
                   >
                     Cancel Registration
                   </ActionButton>
+                )}
+                {registerMutation.isSuccess && (
+                  <>
+                    <Spacer $size="md" />
+                    <InfoBox $variant="success">
+                      <Typography $variant="body1" $fontWeight="bold" $color="success">
+                        Successfully registered for this event!
+                      </Typography>
+                    </InfoBox>
+                  </>
+                )}
+                {registerMutation.isError && (
+                  <>
+                    <Spacer $size="md" />
+                    <InfoBox $variant="error">
+                      <Typography $variant="body1" $color="error">
+                        {registerMutation.error instanceof Error ? registerMutation.error.message : 'Registration failed'}
+                      </Typography>
+                    </InfoBox>
+                  </>
                 )}
               </Box>
             </CardContent>

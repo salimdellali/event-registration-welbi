@@ -118,6 +118,7 @@ type Location {
 
 type Mutation {
   ping: String
+  registerForEvent(eventId: ID!): String
 }
 
 enum ParticipantStatus {
