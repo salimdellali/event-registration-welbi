@@ -316,6 +316,22 @@ const EventType = builder.objectRef<Event>('Event').implement({
     }),
     status: t.exposeString('status'),
     notes: t.exposeString('notes', { nullable: true }),
+    isUserRegistered: t.boolean({
+      resolve: async (obj, _, ctx) => {
+        // if no user is logged in, they're not registered
+        if (!ctx.user) return false;
+        
+        // check if current user has registered for the event
+        const registration = await ctx.db.query.eventParticipants.findFirst({
+          where: and(
+            eq(dbSchema.eventParticipants.eventId, obj.id),
+            eq(dbSchema.eventParticipants.userId, ctx.user.id)
+          )
+        });
+        
+        return !!registration;
+      }
+    }),
     createdAt: t.field({ 
       type: 'DateTime', 
       resolve: (obj) => timestampToDate(obj.createdAt)?.toISOString() || new Date().toISOString()
@@ -615,6 +631,48 @@ builder.mutationType({
     ping: t.string({
       resolve: () => 'pong',
     }),
+  //   registerForEvent: t.field({
+  //     type: "String",
+  //     args: {
+  //       eventId: t.arg.id({ required:true}),
+  //     },
+  //     resolve: async (_, { eventId }, ctx) => {
+  //       // check if user is logged in
+  //       if (!ctx.user) {
+  //         throw new Error('You must be logged in to register for this event');
+  //       }
+
+  //       const eventIdAsNumber = Number(eventId)
+
+  //       // fetch then current selected event and do some checks
+  //       const event = await ctx.db.query.events.findFirst({
+  //         where: eq(dbSchema.eventFacilitators.id, eventIdAsNumber)
+  //       })
+
+  //       if (!event) throw new Error('Event not found')
+  //       if (!event.registrationRequired) throw new Error('This event does not require registration')
+        
+  //       // check if the user already registered
+  //       const existingRegistration = await ctx.db.query.eventParticipants.findFirst({
+  //         where: and(
+  //           eq(dbSchema.eventParticipants.eventId, eventIdAsNumber),
+  //           eq(dbSchema.eventParticipants.userId, ctx.user.id),
+  //           inArray(dbSchema.eventParticipants.status, ['registered', 'attended'])
+  //         )
+  //       })
+
+  //       if (existingRegistration) throw new Error('You are already registered for this event')
+
+  //       // create the registration
+  //       await ctx.db.insert(dbSchema.eventParticipants).values({
+  //         eventId: eventIdAsNumber,
+  //         userId: ctx.user.id,
+  //         status: 'registered'
+  //       })
+
+  //       return 'You have been successfully registered for the event';
+  //     }
+  //   }),
   }),
 });
 

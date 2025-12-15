@@ -9,6 +9,7 @@ type Event {
   duration: Int
   endTime: DateTime
   id: ID
+  isUserRegistered: Boolean
   maxParticipants: Int
   notes: String
   registrationDeadline: DateTime

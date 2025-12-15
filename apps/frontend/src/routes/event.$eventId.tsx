@@ -37,6 +37,7 @@ const EventDetailQuery = graphql(`
       registrationDeadline
       status
       notes
+      isUserRegistered
       createdAt
       updatedAt
     }
@@ -138,6 +139,9 @@ function EventDetailPage() {
     }
     if (!me) {
       return { disabled: true, message: 'Log in to register for this event' }
+    }
+    if (event.isUserRegistered) {
+      return { disabled: true, message: 'You are already registered for this event' }
     }
     return { disabled: false, message: null } // can register
   }

@@ -27,6 +27,7 @@ export type Event = {
   duration?: Maybe<Scalars['Int']['output']>;
   endTime?: Maybe<Scalars['DateTime']['output']>;
   id?: Maybe<Scalars['ID']['output']>;
+  isUserRegistered?: Maybe<Scalars['Boolean']['output']>;
   maxParticipants?: Maybe<Scalars['Int']['output']>;
   notes?: Maybe<Scalars['String']['output']>;
   registrationDeadline?: Maybe<Scalars['DateTime']['output']>;
@@ -282,7 +283,7 @@ export type EventDetailQueryVariables = Exact<{
 }>;
 
 
-export type EventDetailQuery = { __typename?: 'Query', event?: { __typename?: 'Event', id?: string | null, title?: string | null, description?: string | null, startTime?: any | null, endTime?: any | null, duration?: number | null, allDay?: boolean | null, maxParticipants?: number | null, currentParticipants?: number | null, availableSpots?: number | null, registrationRequired?: boolean | null, registrationDeadline?: any | null, status?: string | null, notes?: string | null, createdAt?: any | null, updatedAt?: any | null } | null };
+export type EventDetailQuery = { __typename?: 'Query', event?: { __typename?: 'Event', id?: string | null, title?: string | null, description?: string | null, startTime?: any | null, endTime?: any | null, duration?: number | null, allDay?: boolean | null, maxParticipants?: number | null, currentParticipants?: number | null, availableSpots?: number | null, registrationRequired?: boolean | null, registrationDeadline?: any | null, status?: string | null, notes?: string | null, isUserRegistered?: boolean | null, createdAt?: any | null, updatedAt?: any | null } | null };
 
 export type HealthQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -348,6 +349,7 @@ export const EventDetailDocument = new TypedDocumentString(`
     registrationDeadline
     status
     notes
+    isUserRegistered
     createdAt
     updatedAt
   }
