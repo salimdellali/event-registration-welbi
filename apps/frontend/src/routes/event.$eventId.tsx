@@ -58,6 +58,29 @@ const CancelEventRegistrationMutation = graphql(`
   }
 `)
 
+// reusable mutation status info box component
+type MutationStatusInfoBoxProps = {
+  variant: 'success' | 'error'
+  message: string
+}
+
+function MutationStatusInfoBox({ variant, message }: MutationStatusInfoBoxProps) {
+  return (
+    <>
+      <Spacer $size="md" />
+      <InfoBox $variant={variant}>
+        <Typography 
+          $variant="body1" 
+          $color={variant}
+          $fontWeight="normal"
+        >
+          {message}
+        </Typography>
+      </InfoBox>
+    </>
+  )
+}
+
 function EventDetailPage() {
   const { eventId } = Route.useParams()
   const queryClient = useQueryClient()
@@ -149,28 +172,18 @@ function EventDetailPage() {
 
   const getParticipationState = (): ParticipationState => {
     // check ability to participate
-    if (!event.registrationRequired) {
-      return { canRegister: false, canCancel: false, message: 'This event does not require registration' }
-    }
-    if (event.status === 'cancelled') {
-      return { canRegister: false, canCancel: false, message: 'This event has been cancelled' }
-    }
-    if (event.status === 'completed') {
-      return { canRegister: false, canCancel: false, message: 'This event has been completed' }
-    }
-    if (new Date(event.endTime) < new Date()) {
-      return { canRegister: false, canCancel: false, message: 'This event has ended' }
-    }
-    if (event.registrationDeadline && new Date(event.registrationDeadline) < new Date()) {
-      return { canRegister: false, canCancel: false, message: 'Registration deadline has passed' }
-    }
-    if (!event.availableSpots) {
-      return { canRegister: false, canCancel: false, message: 'This event is fully booked' }
-    }
-    if (!me) {
-      return { canRegister: false, canCancel: false, message: 'Log in to register for this event' }
-    }
-    // determine if either the user can register or cancel
+    if (!event.registrationRequired) return { canRegister: false, canCancel: false, message: 'This event does not require registration' }
+    if (event.status === 'cancelled') return { canRegister: false, canCancel: false, message: 'This event has been cancelled' }
+    if (event.status === 'completed') return { canRegister: false, canCancel: false, message: 'This event has been completed' }
+    
+    const now = new Date()
+    if (new Date(event.endTime) < now) return { canRegister: false, canCancel: false, message: 'This event has ended' }
+    if (event.registrationDeadline && new Date(event.registrationDeadline) < now) return { canRegister: false, canCancel: false, message: 'Registration deadline has passed' }
+    
+    if (!event.availableSpots) return { canRegister: false, canCancel: false, message: 'This event is fully booked' }
+    if (!me) return { canRegister: false, canCancel: false, message: 'Log in to register for this event' }
+    
+    // determine if either the user can  exclusively register or cancel
     if (event.isUserRegistered) {
       return { canRegister: false, canCancel: true, message: 'You are already registered for this event' }
     }
@@ -364,6 +377,7 @@ function EventDetailPage() {
               </Typography>
               <Spacer $size="md" />
               <Box>
+                {/** Either Register or Cancel button will show because they are mutually exclusive */}
                 {participationState.canRegister && (
                   <ActionButton 
                     $variant="success" 
@@ -382,45 +396,30 @@ function EventDetailPage() {
                     {cancelMutation.isPending ? 'Cancelling...' : 'Cancel Registration'}
                   </ActionButton>
                 )}
+                {/** because Register and Cancel are mutually exclusive, and we get either a success or an error at a time, one infoBox will be shown at a time */}
                 {registerMutation.isSuccess && (
-                  <>
-                    <Spacer $size="md" />
-                    <InfoBox $variant="success">
-                      <Typography $variant="body1" $fontWeight="bold" $color="success">
-                        {registerMutation.data?.registerForEvent || 'Successfully registered for this event!'}
-                      </Typography>
-                    </InfoBox>
-                  </>
+                  <MutationStatusInfoBox
+                    variant="success"
+                    message={registerMutation.data?.registerForEvent || 'Successfully registered for this event'}
+                  />
                 )}
                 {registerMutation.isError && (
-                  <>
-                    <Spacer $size="md" />
-                    <InfoBox $variant="error">
-                      <Typography $variant="body1" $color="error">
-                        {registerMutation.error instanceof Error ? registerMutation.error.message : 'Registration failed'}
-                      </Typography>
-                    </InfoBox>
-                  </>
+                  <MutationStatusInfoBox
+                    variant="error"
+                    message={registerMutation.error instanceof Error ? registerMutation.error.message : 'Registration failed'}
+                  />
                 )}
                 {cancelMutation.isSuccess && (
-                  <>
-                    <Spacer $size="md" />
-                    <InfoBox $variant="success">
-                      <Typography $variant="body1" $fontWeight="bold" $color="success">
-                        {cancelMutation.data?.cancelEventRegistration || 'Successfully cancelled your registration!'}
-                      </Typography>
-                    </InfoBox>
-                  </>
+                  <MutationStatusInfoBox
+                    variant="success"
+                    message={cancelMutation.data?.cancelEventRegistration || 'Successfully cancelled your registration'}
+                  />
                 )}
                 {cancelMutation.isError && (
-                  <>
-                    <Spacer $size="md" />
-                    <InfoBox $variant="error">
-                      <Typography $variant="body1" $color="error">
-                        {cancelMutation.error instanceof Error ? cancelMutation.error.message : 'Cancellation failed'}
-                      </Typography>
-                    </InfoBox>
-                  </>
+                  <MutationStatusInfoBox
+                    variant="error"
+                    message={cancelMutation.error instanceof Error ? cancelMutation.error.message : 'Cancellation failed'}
+                  />
                 )}
               </Box>
             </CardContent>
