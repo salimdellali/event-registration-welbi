@@ -175,6 +175,7 @@ export type Query = {
   levelsOfCare?: Maybe<Array<LevelOfCare>>;
   locations?: Maybe<Array<Location>>;
   me?: Maybe<User>;
+  recentEvents?: Maybe<Array<Event>>;
   tags?: Maybe<Array<Tag>>;
   timestamp?: Maybe<Scalars['String']['output']>;
   version?: Maybe<Scalars['String']['output']>;
@@ -218,6 +219,12 @@ export type QueryLevelsOfCareArgs = {
 export type QueryLocationsArgs = {
   active?: InputMaybe<Scalars['Boolean']['input']>;
   type?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryRecentEventsArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -316,12 +323,12 @@ export type HealthQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type HealthQuery = { __typename?: 'Query', health?: { __typename?: 'HealthCheck', status?: string | null, currentUser?: { __typename?: 'User', id?: string | null, name?: string | null, email?: string | null } | null } | null };
 
-export type EventsQueryVariables = Exact<{
+export type RecentEventsQueryVariables = Exact<{
   limit?: InputMaybe<Scalars['Int']['input']>;
 }>;
 
 
-export type EventsQuery = { __typename?: 'Query', events?: Array<{ __typename?: 'Event', id?: string | null, title?: string | null, description?: string | null, startTime?: any | null, endTime?: any | null, currentParticipants?: number | null, maxParticipants?: number | null, registrationRequired?: boolean | null, status?: string | null }> | null };
+export type RecentEventsQuery = { __typename?: 'Query', recentEvents?: Array<{ __typename?: 'Event', id?: string | null, title?: string | null, description?: string | null, startTime?: any | null, endTime?: any | null, currentParticipants?: number | null, maxParticipants?: number | null, registrationRequired?: boolean | null, status?: string | null }> | null };
 
 export type CalendarEventsQueryVariables = Exact<{
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -403,9 +410,9 @@ export const HealthDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<HealthQuery, HealthQueryVariables>;
-export const EventsDocument = new TypedDocumentString(`
-    query Events($limit: Int) {
-  events(limit: $limit) {
+export const RecentEventsDocument = new TypedDocumentString(`
+    query RecentEvents($limit: Int) {
+  recentEvents(limit: $limit) {
     id
     title
     description
@@ -417,7 +424,7 @@ export const EventsDocument = new TypedDocumentString(`
     status
   }
 }
-    `) as unknown as TypedDocumentString<EventsQuery, EventsQueryVariables>;
+    `) as unknown as TypedDocumentString<RecentEventsQuery, RecentEventsQueryVariables>;
 export const CalendarEventsDocument = new TypedDocumentString(`
     query CalendarEvents($limit: Int) {
   events(limit: $limit) {

@@ -26,9 +26,9 @@ const HealthQuery = graphql(`
   }
 `)
 
-const EventsQuery = graphql(`
-  query Events($limit: Int) {
-    events(limit: $limit) {
+const RecentEventsQuery = graphql(`
+  query RecentEvents($limit: Int) {
+    recentEvents(limit: $limit) {
       id
       title
       description
@@ -75,9 +75,9 @@ function HomePage() {
     queryFn: () => execute(HealthQuery),
   })
 
-  const { data: eventsData, isLoading: eventsLoading, error: eventsError } = useQuery({
-    queryKey: ['events'],
-    queryFn: () => execute(EventsQuery, { limit: 5 }),
+  const { data: recentEventsData, isLoading: recentEventsLoading, error: recentEventsError } = useQuery({
+    queryKey: ['recentEvents'],
+    queryFn: () => execute(RecentEventsQuery, { limit: 5 }),
   })
 
   const { data: calendarEventsData, isLoading: calendarEventsLoading, error: calendarEventsError } = useQuery({
@@ -88,11 +88,11 @@ function HomePage() {
   // Debug logging for raw data
   React.useEffect(() => {
     console.log('🔍 Raw GraphQL Responses:')
-    console.log('Events data (sidebar):', eventsData)
+    console.log('Events data (sidebar):', recentEventsData)
     console.log('Calendar events data:', calendarEventsData)
-    console.log('Events loading states:', { eventsLoading, calendarEventsLoading })
-    console.log('Events errors:', { eventsError, calendarEventsError })
-  }, [eventsData, calendarEventsData, eventsLoading, calendarEventsLoading, eventsError, calendarEventsError])
+    console.log('Events loading states:', { recentEventsLoading, calendarEventsLoading })
+    console.log('Events errors:', { recentEventsError, calendarEventsError })
+  }, [recentEventsData, calendarEventsData, recentEventsLoading, calendarEventsLoading, recentEventsError, calendarEventsError])
 
   // Transform GraphQL events to Calendar events
   const calendarEvents: CalendarEvent[] = React.useMemo(() => {
@@ -179,12 +179,12 @@ function HomePage() {
   // Debug logging for sidebar events
   React.useEffect(() => {
     console.log('📋 SIDEBAR EVENTS DEBUG:')
-    console.log('Raw sidebar events data:', eventsData?.events)
-    console.log('Sidebar events count:', eventsData?.events?.length || 0)
-    console.log('Raw eventsData structure:', eventsData)
+    console.log('Raw sidebar events data:', recentEventsData?.recentEvents)
+    console.log('Sidebar events count:', recentEventsData?.recentEvents?.length || 0)
+    console.log('Raw eventsData structure:', recentEventsData)
     
-    if (eventsData?.events) {
-      eventsData.events.forEach((event, index) => {
+    if (recentEventsData?.recentEvents) {
+      recentEventsData.recentEvents.forEach((event, index) => {
         console.log(`📋 Sidebar Event ${index + 1}:`, {
           id: event.id,
           title: event.title,
@@ -195,7 +195,7 @@ function HomePage() {
         })
       })
     }
-  }, [eventsData])
+  }, [recentEventsData])
 
   // Debug logging for calendar
   React.useEffect(() => {
@@ -300,17 +300,17 @@ function HomePage() {
                 Recent Events
               </Typography>
               
-              {eventsLoading && <Typography>Loading events...</Typography>}
+              {recentEventsLoading && <Typography>Loading events...</Typography>}
               
-              {eventsError && (
+              {recentEventsError && (
                 <Typography color="error">
-                  Failed to load events: {eventsError.message}
+                  Failed to load events: {recentEventsError.message}
                 </Typography>
               )}
               
-              {eventsData?.events && eventsData.events.length > 0 ? (
+              {recentEventsData?.recentEvents && recentEventsData.recentEvents.length > 0 ? (
                 <Box>
-                  {eventsData.events.map((event) => (
+                  {recentEventsData.recentEvents.map((event) => (
                     <Box 
                       key={event.id} 
                       style={{ 
@@ -359,7 +359,7 @@ function HomePage() {
                   ))}
                 </Box>
               ) : (
-                eventsData && <Typography>No events found.</Typography>
+                recentEventsData && <Typography>No events found.</Typography>
               )}
             </CardContent>
           </Card>

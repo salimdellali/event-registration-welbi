@@ -144,6 +144,7 @@ type Query {
   levelsOfCare(active: Boolean = true): [LevelOfCare!]
   locations(active: Boolean = true, type: String): [Location!]
   me: User
+  recentEvents(limit: Int = 50, offset: Int = 0): [Event!]
   tags(active: Boolean = true): [Tag!]
   timestamp: String
   version: String

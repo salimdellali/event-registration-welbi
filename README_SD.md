@@ -1,4 +1,12 @@
-# My Implementation
+# README SD
+
+Table of contents:
+- [My Implementation](#my-implementation)
+- [Improvements (TODOs)](#improvements-todos)
+- [Issues Encountered](#issues-encountered)
+- [Micro Challenge D](#i-felt-bored-and-decided-to-complete-the-micro-challenge-d)
+
+## My Implementation
 
 1. I had a bit of a learning curve getting famliar with `graphql` and `tanstack`
 1. I was not able to run the project using the reverse proxy, so I did some changes to be able to run the project using direct urs to the frontend (`http://localhost:5173`) and graphql (`http://localhost:4000/graphql`)
@@ -16,3 +24,6 @@
 
 # Issues encountered
 - please check `MY_NOTES.md` file at the root level of this project
+
+# I felt bored and decided to complete the micro challenge D
+- please check `CHALLENGE_D.md` for my solution

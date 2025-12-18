@@ -424,6 +424,32 @@ builder.queryType({
       },
     }),
 
+    recentEvents: t.field({
+      type: [EventType],
+      args: {
+        limit: t.arg.int({ required: false, defaultValue: 50 }),
+        offset: t.arg.int({ required: false, defaultValue: 0 }),
+      },
+      resolve: async (_, args, ctx) => {
+        const { limit = 50, offset = 0 } = args;
+        const limitNumber = limit ?? 50;
+        const offsetNumber = offset ?? 0;
+        
+        const nowInSeconds = Date.now() / 1000;
+
+        // Get events that have already ended, sorted by endTime (most recent first)
+        const events = await ctx.db
+          .select()
+          .from(dbSchema.events)
+          .where(lte(dbSchema.events.endTime, nowInSeconds))
+          .orderBy(desc(dbSchema.events.endTime))
+          .limit(limitNumber)
+          .offset(offsetNumber);
+
+        return events;
+      },
+    }),
+
     event: t.field({
       type: EventType,
       args: {

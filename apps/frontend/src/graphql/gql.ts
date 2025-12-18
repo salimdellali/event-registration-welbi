@@ -20,7 +20,7 @@ type Documents = {
     "\n  mutation RegisterForEvent($eventId: ID!) {\n    registerForEvent(eventId: $eventId)\n  }\n": typeof types.RegisterForEventDocument,
     "\n  mutation CancelEventRegistration($eventId: ID!) {\n    cancelEventRegistration(eventId: $eventId)\n  }\n": typeof types.CancelEventRegistrationDocument,
     "\n  query Health {\n    health {\n      status\n      currentUser {\n        id\n        name\n        email\n      }\n    }\n  }\n": typeof types.HealthDocument,
-    "\n  query Events($limit: Int) {\n    events(limit: $limit) {\n      id\n      title\n      description\n      startTime\n      endTime\n      currentParticipants\n      maxParticipants\n      registrationRequired\n      status\n    }\n  }\n": typeof types.EventsDocument,
+    "\n  query RecentEvents($limit: Int) {\n    recentEvents(limit: $limit) {\n      id\n      title\n      description\n      startTime\n      endTime\n      currentParticipants\n      maxParticipants\n      registrationRequired\n      status\n    }\n  }\n": typeof types.RecentEventsDocument,
     "\n  query CalendarEvents($limit: Int) {\n    events(limit: $limit) {\n      id\n      title\n      startTime\n      endTime\n      status\n      description\n      currentParticipants\n      maxParticipants\n    }\n  }\n": typeof types.CalendarEventsDocument,
 };
 const documents: Documents = {
@@ -29,7 +29,7 @@ const documents: Documents = {
     "\n  mutation RegisterForEvent($eventId: ID!) {\n    registerForEvent(eventId: $eventId)\n  }\n": types.RegisterForEventDocument,
     "\n  mutation CancelEventRegistration($eventId: ID!) {\n    cancelEventRegistration(eventId: $eventId)\n  }\n": types.CancelEventRegistrationDocument,
     "\n  query Health {\n    health {\n      status\n      currentUser {\n        id\n        name\n        email\n      }\n    }\n  }\n": types.HealthDocument,
-    "\n  query Events($limit: Int) {\n    events(limit: $limit) {\n      id\n      title\n      description\n      startTime\n      endTime\n      currentParticipants\n      maxParticipants\n      registrationRequired\n      status\n    }\n  }\n": types.EventsDocument,
+    "\n  query RecentEvents($limit: Int) {\n    recentEvents(limit: $limit) {\n      id\n      title\n      description\n      startTime\n      endTime\n      currentParticipants\n      maxParticipants\n      registrationRequired\n      status\n    }\n  }\n": types.RecentEventsDocument,
     "\n  query CalendarEvents($limit: Int) {\n    events(limit: $limit) {\n      id\n      title\n      startTime\n      endTime\n      status\n      description\n      currentParticipants\n      maxParticipants\n    }\n  }\n": types.CalendarEventsDocument,
 };
 
@@ -56,7 +56,7 @@ export function graphql(source: "\n  query Health {\n    health {\n      status\
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Events($limit: Int) {\n    events(limit: $limit) {\n      id\n      title\n      description\n      startTime\n      endTime\n      currentParticipants\n      maxParticipants\n      registrationRequired\n      status\n    }\n  }\n"): typeof import('./graphql').EventsDocument;
+export function graphql(source: "\n  query RecentEvents($limit: Int) {\n    recentEvents(limit: $limit) {\n      id\n      title\n      description\n      startTime\n      endTime\n      currentParticipants\n      maxParticipants\n      registrationRequired\n      status\n    }\n  }\n"): typeof import('./graphql').RecentEventsDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
